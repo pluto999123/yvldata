@@ -1,0 +1,29 @@
+import sqlite3
+from datetime import datetime
+
+DB_PATH = "database.db"  # <-- change if your DB file is named differently
+
+def migrate_users():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    # Drop the table if it exists
+    cursor.execute("DROP TABLE IF EXISTS users")
+
+    # Create a fresh users table with the expected schema
+    cursor.execute("""
+        CREATE TABLE users (
+            user_id INTEGER PRIMARY KEY,
+            balance REAL DEFAULT 0,
+            referrer_id INTEGER,
+            referrals_count INTEGER DEFAULT 0,
+            created_at TEXT
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+    print("✅ Migration complete: users table recreated.")
+
+if __name__ == "__main__":
+    migrate_users()

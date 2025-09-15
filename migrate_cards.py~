@@ -1,0 +1,29 @@
+import sqlite3
+
+DB_PATH = "yvl.db"  # adjust if needed
+conn = sqlite3.connect(DB_PATH)
+cursor = conn.cursor()
+
+# 1. Rename column balance -> card_balance (only if it exists)
+try:
+    cursor.execute("ALTER TABLE cards RENAME COLUMN balance TO card_balance;")
+    print("✅ Renamed balance -> card_balance")
+except Exception as e:
+    print("ℹ️ Skipped rename:", e)
+
+# 2. Add created_at column (if not exists)
+try:
+    cursor.execute("ALTER TABLE cards ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;")
+    print("✅ Added created_at column")
+except Exception as e:
+    print("ℹ️ Skipped created_at:", e)
+
+# 3. Add status column (if not exists)
+try:
+    cursor.execute("ALTER TABLE cards ADD COLUMN status TEXT DEFAULT 'available';")
+    print("✅ Added status column")
+except Exception as e:
+    print("ℹ️ Skipped status:", e)
+
+conn.commit()
+conn.close()
